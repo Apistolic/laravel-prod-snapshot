@@ -114,7 +114,17 @@ things are worth being deliberate about:
   so `require_ssl` is typically unnecessary there.
 - **Credentials.** For `db:pull`, use a read-only, backup-only database user
   for the remote connection instead of full application credentials, so a
-  leaked backup credential can't write or drop data. `db:push` needs a
+  leaked backup credential can't write or drop data. On MySQL that user needs
+  only `SELECT` and `SHOW VIEW` on the database (plus `TRIGGER` if it has
+  triggers); the dump runs with `--no-tablespaces`, so it doesn't need the
+  server-wide `PROCESS` privilege. For example:
+
+  ```sql
+  CREATE USER 'app_ro'@'127.0.0.1' IDENTIFIED BY '...';
+  GRANT SELECT, SHOW VIEW ON app_prod.* TO 'app_ro'@'127.0.0.1';
+  ```
+
+  `db:push` needs a
   credential with write access by definition — if you use the same named
   connection for both commands, that connection's user necessarily has write
   access, so it's worth treating `db:push`'s target credential with extra
