@@ -41,7 +41,7 @@ final readonly class DumpMySqlDatabaseAction
             $args[] = 'REQUIRED';
         }
 
-        $args = [...$args, '--single-transaction', '--quick', '--routines', '--triggers', '--result-file', $dumpPath, $database];
+        $args = [...$args, '--single-transaction', '--quick', '--no-tablespaces', '--routines', '--triggers', '--result-file', $dumpPath, $database];
 
         $process = new Process($args);
 
